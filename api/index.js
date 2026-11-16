@@ -56,6 +56,11 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const b = parseBody(req);
+  // 누가 어떤 기기로 요청했는지는 서버가 직접 읽어서 기록용으로만 전달 (요청 내용에 들어 있는 값은 믿지 않고 덮어씀)
+  b._meta = {
+    ip: String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim().slice(0, 64),
+    ua: String(req.headers?.["user-agent"] || "").replace(/\s+/g, " ").slice(0, 200),
+  };
   const action = b.action;
   const t0 = Date.now();
   // 어떤 요청이 몇 ms 걸렸는지 Vercel Logs 에 남김 (느린 기능 찾기용). 비밀번호·개인정보는 남기지 않음
